@@ -1,0 +1,19 @@
+# --- Web backend ---
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+python-multipart==0.0.9
+
+# --- RAG core (all open source) ---
+chromadb>=1.0.0                  # local vector database (1.x ships prebuilt wheels)
+rank-bm25==0.2.2                 # keyword / lexical search
+ollama>=0.3.3                    # local open-source LLM served by Ollama
+sentence-transformers>=3.0.0     # best open-source embeddings (BAAI/bge-large-en-v1.5)
+
+# --- Document parsing ---
+pypdf==4.3.1
+python-docx==1.1.2
+
+# --- Utils ---
+numpy>=1.26.4
+pydantic>=2.9.2
+pydantic-settings>=2.5.2

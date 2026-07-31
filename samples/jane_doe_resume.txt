@@ -1,0 +1,30 @@
+Jane Doe
+Senior Software Engineer
+jane.doe@example.com | +1-555-0100 | San Francisco, CA
+
+SUMMARY
+Senior software engineer with 8 years of experience building scalable backend
+systems and cloud-native applications. Expert in Python, Go, and distributed systems.
+
+SKILLS
+Languages: Python, Go, JavaScript, SQL
+Cloud: AWS (EC2, S3, Lambda), Kubernetes, Docker, Terraform
+Data: PostgreSQL, Redis, Kafka, Elasticsearch
+ML: PyTorch, scikit-learn, RAG systems, vector databases
+
+EXPERIENCE
+Staff Engineer, Acme Corp (2021 - Present)
+- Led migration of monolith to microservices on Kubernetes, cutting latency 40%.
+- Built a real-time data pipeline processing 2M events/sec using Kafka.
+- Mentored 6 engineers and drove adoption of CI/CD best practices.
+
+Software Engineer, Globex (2017 - 2021)
+- Designed REST and gRPC APIs serving 500K daily active users.
+- Implemented an internal search service using Elasticsearch.
+
+EDUCATION
+B.S. in Computer Science, University of California, Berkeley (2017)
+
+CERTIFICATIONS
+AWS Certified Solutions Architect - Professional
+Certified Kubernetes Administrator (CKA)

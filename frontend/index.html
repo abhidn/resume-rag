@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume RAG Copilot</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="dot"></span>
+        <h1>Resume Copilot</h1>
+      </div>
+
+      <div class="upload-card">
+        <label for="fileInput" class="upload-btn">
+          <span class="plus">+</span> Upload resume
+        </label>
+        <input id="fileInput" type="file" accept=".pdf,.docx,.txt,.md" hidden />
+        <p class="hint">PDF, DOCX, TXT or MD</p>
+        <div id="uploadStatus" class="upload-status"></div>
+      </div>
+
+      <div class="sources">
+        <h2>Indexed resumes</h2>
+        <ul id="sourceList" class="source-list"></ul>
+        <button id="resetBtn" class="reset-btn">Clear all</button>
+      </div>
+
+      <div class="status-bar">
+        <span id="llmStatus" class="pill">checking…</span>
+      </div>
+    </aside>
+
+    <!-- Chat -->
+    <main class="chat">
+      <div id="messages" class="messages">
+        <div class="empty-state">
+          <h2>Ask anything about your resume</h2>
+          <p>Upload a resume, then try “What are the candidate’s top skills?” or
+             “Summarize the work experience.”</p>
+        </div>
+      </div>
+
+      <form id="chatForm" class="composer">
+        <textarea id="promptInput" rows="1" placeholder="Message Resume Copilot…"></textarea>
+        <button id="sendBtn" type="submit" title="Send">↑</button>
+      </form>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
