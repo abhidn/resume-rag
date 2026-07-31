@@ -41,7 +41,7 @@ def health() -> dict:
     return {
         "status": "ok",
         "llm_available": llm.is_available(),
-        "llm_model": settings.llm_model,
+        "llm_model": llm.describe(),
         "embedding_available": embeddings.is_available(),
         "embedding_model": embeddings.describe(),
         "indexed_resumes": vector_store.list_sources(),
@@ -105,7 +105,11 @@ def chat(req: ChatRequest) -> ChatResponse:
 
     hits = hybrid_search.hybrid_search(query)
     if llm.is_available():
-        answer_text = llm.answer(query, hits, history=req.history)
+        try:
+            answer_text = llm.answer(query, hits, history=req.history)
+        except Exception:
+            # API hiccup (bad token, rate limit, network) -> degrade gracefully
+            answer_text = llm.extractive_answer(query, hits)
     else:
         answer_text = llm.extractive_answer(query, hits)
 

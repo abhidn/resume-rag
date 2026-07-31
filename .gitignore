@@ -11,6 +11,9 @@ data/chroma/
 data/uploads/
 *.log
 
+# Secrets (HF token lives here)
+.env
+
 # OS / IDE
 .DS_Store
 .idea/

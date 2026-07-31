@@ -39,11 +39,10 @@ class Settings(BaseSettings):
     candidate_k: int = 20          # candidates pulled from each retriever before fusion
     rrf_k: int = 60                # reciprocal-rank-fusion constant
 
-    # --- LLM (Ollama, open source) ---
-    ollama_host: str = "http://localhost:11434"
-    # Best open-source instruct model on Ollama. Needs ~40 GB RAM/VRAM.
-    # Lighter picks: qwen2.5:32b, qwen2.5:14b, llama3.1:8b (see README).
-    llm_model: str = "llama3.3:70b"
+    # --- LLM (HuggingFace Inference API: open-source models on hosted GPUs) ---
+    # Get a free token at https://huggingface.co/settings/tokens
+    hf_token: str = ""
+    hf_api_model: str = "meta-llama/Llama-3.3-70B-Instruct"
     llm_temperature: float = 0.2
 
     def ensure_dirs(self) -> None:

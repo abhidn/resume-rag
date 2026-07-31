@@ -1,9 +1,16 @@
-"""LLM client for local open-source models served by Ollama."""
+"""LLM client using the HuggingFace Inference API (open-source models on
+hosted GPUs). Requires a free HF token (https://huggingface.co/settings/tokens).
+
+If no token is configured the chat endpoint falls back to extractive answers,
+so the app still works (retrieval-only).
+"""
 from __future__ import annotations
 
-import ollama
+import httpx
 
 from backend.config import settings
+
+HF_ROUTER_URL = "https://router.huggingface.co/v1/chat/completions"
 
 
 SYSTEM_PROMPT = (
@@ -15,8 +22,9 @@ SYSTEM_PROMPT = (
 )
 
 
-def _client() -> ollama.Client:
-    return ollama.Client(host=settings.ollama_host)
+def describe() -> str:
+    """Human-readable label of the effective LLM."""
+    return f"{settings.hf_api_model} (HF API)"
 
 
 def build_context(hits: list[dict]) -> str:
@@ -28,8 +36,25 @@ def build_context(hits: list[dict]) -> str:
     return "\n\n".join(blocks)
 
 
+def _hf_api_chat(messages: list[dict]) -> str:
+    """Call the HuggingFace Inference API (OpenAI-compatible router)."""
+    response = httpx.post(
+        HF_ROUTER_URL,
+        headers={"Authorization": f"Bearer {settings.hf_token}"},
+        json={
+            "model": settings.hf_api_model,
+            "messages": messages,
+            "temperature": settings.llm_temperature,
+            "max_tokens": 1024,
+        },
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()["choices"][0]["message"]["content"].strip()
+
+
 def answer(query: str, hits: list[dict], history: list[dict] | None = None) -> str:
-    """Send the query + retrieved context to the local LLM and return its answer."""
+    """Send the query + retrieved context to the LLM via the HF Inference API."""
     context = build_context(hits) or "No resume has been uploaded yet."
 
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
@@ -42,29 +67,19 @@ def answer(query: str, hits: list[dict], history: list[dict] | None = None) -> s
         }
     )
 
-    response = _client().chat(
-        model=settings.llm_model,
-        messages=messages,
-        options={"temperature": settings.llm_temperature},
-    )
-    return response["message"]["content"].strip()
+    return _hf_api_chat(messages)
 
 
 def is_available() -> bool:
-    """Check whether the Ollama server is reachable and the model is present."""
-    try:
-        models = _client().list().get("models", [])
-        names = {m.get("model", "") for m in models}
-        return any(settings.llm_model in n for n in names)
-    except Exception:
-        return False
+    """True when an HF token is configured."""
+    return bool(settings.hf_token)
 
 
 def extractive_answer(query: str, hits: list[dict]) -> str:
     """Fallback answer used when no generative LLM is available.
 
     Returns the most relevant retrieved resume snippets so the app stays
-    useful even without Ollama. Retrieval (embeddings + BM25 + RRF) still runs.
+    useful without an HF token. Retrieval (embeddings + BM25 + RRF) still runs.
     """
     if not hits:
         return (
@@ -73,8 +88,8 @@ def extractive_answer(query: str, hits: list[dict]) -> str:
         )
 
     lines = [
-        "No local LLM is loaded, so here are the most relevant passages I "
-        "retrieved from your resume(s):",
+        "No LLM is configured (set RAG_HF_TOKEN in .env), so here are the most "
+        "relevant passages I retrieved from your resume(s):",
         "",
     ]
     for i, hit in enumerate(hits, start=1):
